@@ -227,6 +227,12 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+Essaim|Swarmling
+Soldat|Soldier
+Diviseur|Splitter
+Petit et nombreux, fragile.|Small, numerous and fragile.
+L'ennemi équilibré : vitesse et résistance moyennes.|The balanced enemy: average speed and toughness.
+Libère deux Essaims quand il est détruit.|Releases two Swarmlings when destroyed.
 Gerbe stellaire|Star Burst
 Tire des étoiles dans toutes les directions.|Fires stars in every direction.
 Aura corrosive|Corrosive Aura

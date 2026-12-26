@@ -76,6 +76,8 @@
   }
   function ring(e,n,speed){for(let i=0;i<n;i++){const a=i*Math.PI*2/n+e.timer;game.enemyBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:4,r:6,color:e.color,damage:11});}}
   function updateBosses(dt){
+    // Les diviseurs détruits libèrent deux petits ennemis.
+    for(const s of (game.spawns||[]).splice(0))for(const side of [-1,1])if(game.enemies.length<230)game.enemies.push(Entities.enemy(s.x+side*18,s.y,GameData.enemies.find(k=>k.id==="essaim"),1+game.elapsed/480,1));
     for(const e of game.enemies){
       const B=e.pattern;if(!B)continue;e.timer+=dt;e.wait=(e.wait??B.every)-dt;
       if(B.kind==="charge")e.speed=e.baseSpeed*(e.wait<.8?3.6:1);
@@ -136,7 +138,7 @@
             for(let i=0;i<n;i++){const a=id==="shard"?aim+(i-(n-1)/2)*.11:aim+i*Math.PI*2/n;game.bullets.push({x:p.x,y:p.y,vx:Math.cos(a)*430,vy:Math.sin(a)*430,damage,color:def.color,life:def.range/430,r:4,trail:[],pierce:1,hitIds:[]});}}
         }else if(id==="aura"){
           const R=weaponStat(p,id,"radius",def.range),near=game.enemies.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<R+e.r);
-          near.forEach(e=>damageEnemy(e,damage,def.color));effect("nova",{x:p.x,y:p.y,r:R,life:.3,color:def.color});
+          near.forEach(e=>damageEnemy(e,damage,def.color));effect("aura",{x:p.x,y:p.y,r:R,life:.45,color:def.color});
         }else if(id==="orbital"){
           const seen=game.enemies.filter(e=>Math.abs(e.x-p.x)<W/2&&Math.abs(e.y-p.y)<H/2);
           for(let i=0,n=weaponStat(p,id,"count",def.count);i<n&&seen.length;i++){const t=seen.splice(Math.random()*seen.length|0,1)[0],R=weaponStat(p,id,"radius",def.range);
@@ -212,7 +214,7 @@
     game.enemyBullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(p.shield&&Systems.distance(p,b)<p.r+b.r+14)b.life=0;else if(Systems.distance(p,b)<p.r+b.r&&p.invuln<=0){if(!p.shield)p.hp-=b.damage*(1+game.elapsed/1800)*(1-.06*lv("armor"))*(1-.02*(SaveSystem.get().meta.armorm||0));p.invuln=.48;Sfx.play("hurt");b.life=0;game.shake=4;burst(p.x,p.y,"#ff527f",6);}});
     game.enemyBullets=game.enemyBullets.filter(b=>b.life>0).slice(-200);if(game.particles.length>(lowFx?80:200))game.particles.splice(0,game.particles.length-(lowFx?80:200));if(game.effects.length>60)game.effects.splice(0,game.effects.length-60);
     game.enemies=game.enemies.filter(e=>{
-      if(e.hp<=0){game.kills++;if(e.pattern)Goals.boss(game,e.pattern.kind);p.hp=Math.min(p.maxHp,p.hp+.2*((p.items||{}).siphon||0));Sfx.play("kill");if(game.event&&game.event.type==="horde"&&!game.event.complete&&e.eventId===game.event.id)game.event.kills++;game.gems.push({x:e.x,y:e.y,value:e.boss?20:e.xp,color:e.boss?"#ff4e83":"#37e9ff",r:e.boss?8:5});if(e.boss)game.coinsRun+=20;
+      if(e.hp<=0){game.kills++;if(e.type==="diviseur"&&!e.boss)(game.spawns=game.spawns||[]).push({x:e.x,y:e.y});if(e.pattern)Goals.boss(game,e.pattern.kind);p.hp=Math.min(p.maxHp,p.hp+.2*((p.items||{}).siphon||0));Sfx.play("kill");if(game.event&&game.event.type==="horde"&&!game.event.complete&&e.eventId===game.event.id)game.event.kills++;game.gems.push({x:e.x,y:e.y,value:e.boss?20:e.xp,color:e.boss?"#ff4e83":"#37e9ff",r:e.boss?8:5});if(e.boss)game.coinsRun+=20;
         if(Math.random()<(e.boss?.95:.105)){const bonus=GameData.bonuses[Math.floor(Math.random()*GameData.bonuses.length)];game.drops.push({x:e.x,y:e.y,bonus,r:10,phase:Math.random()*6});}
         burst(e.x,e.y,e.color,e.boss?28:8);return false;}return true;
     });
@@ -275,6 +277,7 @@
         for(const [w,al,col] of [[18,.18,e.color],[9,.45,e.color],[3,1,"#ffffff"]]){ctx.strokeStyle=col;ctx.lineWidth=w*(.35+.65*fade);ctx.globalAlpha=al*fade;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(x,y);ctx.stroke();}
         ctx.globalAlpha=fade;ctx.fillStyle="#fff";ctx.translate(x,y);ctx.rotate(k*6);const z=11*fade+2;ctx.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,rr=i%2?z*.3:z;ctx.lineTo(Math.cos(q)*rr,Math.sin(q)*rr);}ctx.fill();
       }
+      else if(e.type==="aura"){ctx.shadowBlur=0;ctx.globalAlpha=.09*(1-k);ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1-k;for(let i=0;i<10;i++){const q=i*2.4+game.elapsed,d=e.r*(.35+((i*.37+k)%1)*.65);ctx.fillRect(e.x+Math.cos(q)*d,e.y+Math.sin(q)*d,3,3);}}
       else if(e.type==="frost-hit"){ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,8+22*k,0,Math.PI*2);ctx.stroke();}
       else if(e.type==="railbeam"){ctx.lineCap="round";ctx.shadowBlur=34;ctx.shadowColor=e.color;ctx.strokeStyle=e.color;ctx.globalAlpha=Math.max(0,1-k)*.42;ctx.lineWidth=17*(1-k)+2;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);ctx.stroke();ctx.globalAlpha=Math.max(0,1-k);ctx.strokeStyle="#ffffff";ctx.lineWidth=4*(1-k)+1;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(e.x2,e.y2);ctx.stroke();}
       else if(e.type==="lightning"){ctx.beginPath();ctx.moveTo(e.x1,e.y1);const mx=(e.x1+e.x2)/2,my=(e.y1+e.y2)/2;ctx.lineTo(mx+(Math.random()-.5)*25,my+(Math.random()-.5)*25);ctx.lineTo(e.x2,e.y2);ctx.stroke();}
@@ -282,7 +285,7 @@
       else if(e.type==="slash"){ctx.beginPath();ctx.arc(e.x,e.y,18,-.8,.8);ctx.stroke();}
       else if(e.type==="muzzle"||e.type==="impact"){ctx.beginPath();ctx.arc(e.x,e.y,5+14*k,0,Math.PI*2);ctx.stroke();}
       ctx.restore();});
-    const skin=GameData.skins[p.skin]||GameData.skins.default;ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=28;const pc=tint(p,skin.color);ctx.shadowColor=p.shield?"#ffe16a":pc;ctx.fillStyle=p.invuln>0?"#ffffff":pc;ctx.strokeStyle="#eaffff";ctx.lineWidth=1.5;ctx.save();ctx.rotate(game.face??-Math.PI/2);Ships.draw(ctx,p.skin,p.r,ctx.fillStyle,skin.core,game.elapsed,game.moving);ctx.restore();if(p.shield){ctx.strokeStyle="#ffe16a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,p.r+8+Math.sin(game.elapsed*8)*2,0,Math.PI*2);ctx.stroke();}ctx.restore();
+    const skin=GameData.skins[p.skin]||GameData.skins.default;ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=28;const pc=tint(p,skin.color);ctx.shadowColor=p.shield?"#ffe16a":pc;ctx.fillStyle=p.invuln>0?"#ffffff":pc;ctx.strokeStyle="#eaffff";ctx.lineWidth=1.5;ctx.save();ctx.rotate(game.face??-Math.PI/2);Ships.draw(ctx,p.skin,p.r,ctx.fillStyle,skin.core,game.elapsed,game.moving);ctx.restore();if(p.shield&&(p.buffs.shield>2||Math.floor(game.elapsed*6)%2)){ctx.strokeStyle="#ffe16a";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,p.r+8+Math.sin(game.elapsed*8)*2,0,Math.PI*2);ctx.stroke();}ctx.restore();
     game.particles.forEach(a=>{ctx.globalAlpha=Math.max(0,a.life/a.max);ctx.fillStyle=a.color;ctx.fillRect(a.x,a.y,a.size||3,a.size||3);});ctx.globalAlpha=1;ctx.restore();ctx.restore();
     if(game.event&&!game.event.complete){ctx.save();ctx.fillStyle="rgba(5,12,25,.78)";ctx.fillRect(W/2-150,H-58,300,42);ctx.fillStyle=game.event.type==="horde"?"#ff7292":"#35eaff";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText(game.event.type==="horde"?`HORDE : ${game.event.kills}/${game.event.target}`:`BALISE : ${Math.floor(game.event.charge*100)}%`,W/2,H-32);ctx.restore();}
     if(game.bonusMessageTime>0){ctx.save();ctx.globalAlpha=Math.min(1,game.bonusMessageTime*2);ctx.fillStyle="#ffe16a";ctx.font="900 16px Arial";ctx.textAlign="center";ctx.shadowBlur=15;ctx.shadowColor="#ffe16a";ctx.fillText(game.bonusMessage,W/2,H*.22);ctx.restore();}

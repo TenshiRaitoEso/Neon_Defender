@@ -1,7 +1,7 @@
 // Wiki : onglets et fiches illustrées.
 (()=>{
   const el=Modal.el;
-  const foes=[["Rapide","Fragile mais très mobile : il fonce sur toi.","#ff4d91",{role:"runner",r:13}],["Robuste","Lent et résistant, il encaisse beaucoup.","#ff9a45",{role:"chaser",r:15}],["Tireur","Garde ses distances et tire des projectiles.","#a78bfa",{role:"shooter",r:15}]];
+  const foes=[["Rapide","Fragile mais très mobile : il fonce sur toi.","#ff4d91",{role:"runner",r:13}],["Robuste","Lent et résistant, il encaisse beaucoup.","#ff9a45",{role:"chaser",r:15}],["Tireur","Garde ses distances et tire des projectiles.","#a78bfa",{role:"shooter",r:15}],["Essaim","Petit et nombreux, fragile.","#ffe83d",{type:"essaim",r:13}],["Soldat","L’ennemi équilibré : vitesse et résistance moyennes.","#ff5d5d",{type:"soldat",r:14}],["Diviseur","Libère deux Essaims quand il est détruit.","#4dffd2",{type:"diviseur",r:15}]];
   const bosses=[["RAVAGEUR","Charge à intervalles réguliers : esquive avec le dash.","#ff315f",6],["ARTILLEUR","Tire des salves circulaires.","#a78bfa",4],["ESSAIMEUR","Invoque des ennemis autour de lui.","#7dff5c",9],["COLOSSE","Très résistant, lance de grandes ondes de tirs.","#ffb020",3]].map(([n,d,c,k])=>[n,d,c,{role:"chaser",r:14,boss:true,pattern:{spikes:k}}]);
   function picture(e,color){
     const c=el("canvas","m-pic");c.width=c.height=144;const g=c.getContext("2d");g.scale(2,2);g.translate(36,36);Scenery.enemy(g,e,color,-Math.PI/2,0);return c;

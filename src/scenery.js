@@ -47,7 +47,7 @@ window.Scenery=(()=>{
   const sprites=new Map();
   function enemy(ctx,e,color,angle,t){
     if(e.boss)return shape(ctx,e,color,angle,t);
-    const key=e.role+color+e.r;let c=sprites.get(key);
+    const key=e.type+color+e.r;let c=sprites.get(key);
     if(!c){
       c=document.createElement("canvas");c.width=c.height=Math.ceil(e.r*6);const g=c.getContext("2d");
       g.translate(c.width/2,c.width/2);g.shadowBlur=10;g.shadowColor=color;shape(g,e,color,0,0);
@@ -60,6 +60,14 @@ window.Scenery=(()=>{
     if(e.boss){
       ctx.save();ctx.rotate(t);const n=(e.pattern&&e.pattern.spikes)||6;for(let i=0;i<n;i++){ctx.rotate(Math.PI*2/n);poly(ctx,r,[[1.75,0],[1.05,.32],[1.15,-.32]]);}ctx.restore();
       poly(ctx,r,[[1.2,0],[.6,.95],[-.7,.95],[-1.1,0],[-.7,-.95],[.6,-.95]]);ctx.fillStyle=color;poly(ctx,r,[[.75,0],[0,.45],[-.45,0],[0,-.45]]);
+    }else if(e.type==="essaim"){
+      poly(ctx,r,[[1.5,0],[.35,.35],[0,1.3],[-.35,.35],[-1.3,0],[-.35,-.35],[0,-1.3],[.35,-.35]]);ctx.fillStyle=color;poly(ctx,r,[[.45,0],[0,.45],[-.45,0],[0,-.45]]);
+    }else if(e.type==="soldat"){
+      for(const s of [1,-1])poly(ctx,r,[[1.25,.7*s],[1.25,1*s],[-.3,1*s],[-.3,.7*s]]);
+      poly(ctx,r,[[.9,0],[.25,.8],[-.85,.55],[-.85,-.55],[.25,-.8]]);ctx.fillStyle=color;poly(ctx,r,[[.55,0],[-.1,.3],[-.1,-.3]]);
+    }else if(e.type==="diviseur"){
+      for(const s of [1,-1])poly(ctx,r,[[.95,.55*s],[.5,1.1*s],[-.5,1.1*s],[-.95,.55*s],[-.5,.12*s],[.5,.12*s]]);
+      ctx.fillStyle=color;ctx.fillRect(-r*.2,-r*.7,r*.4,r*.3);ctx.fillRect(-r*.2,r*.4,r*.4,r*.3);
     }else if(e.role==="runner"){
       poly(ctx,r,[[1.7,0],[-.2,.45],[-1.2,1.05],[-.7,.25],[-1,0],[-.7,-.25],[-1.2,-1.05],[-.2,-.45]]);ctx.fillStyle=color;poly(ctx,r,[[.8,0],[-.25,.25],[-.25,-.25]]);
     }else if(e.role==="shooter"){

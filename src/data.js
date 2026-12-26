@@ -136,3 +136,9 @@ for(const [id,o] of Object.entries(GameData.items))if(o.cost)GameData.unlockable
   for(const [id,icon,name,desc,cost] of I){D.items[id]={icon,name,desc,cost};if(cost)D.unlockables.push({id:"item_"+id,kind:"item",name,icon,desc,cost});}
   D.meta.push({id:"xp",name:"Apprentissage",desc:"+5 % d’expérience par rang.",base:80,max:10},{id:"reroll",name:"Relances",desc:"+1 relance par partie tous les 2 rangs.",base:100,max:10},{id:"armorm",name:"Coque blindée",desc:"-2 % de dégâts subis par rang.",base:90,max:10},{id:"regenm",name:"Autoréparation",desc:"+0,2 PV par seconde par rang.",base:90,max:10});
 })();
+
+GameData.enemies.push(
+  {id:"essaim",name:"Essaim",role:"runner",hp:16,speed:112,damage:6,radius:8,xp:1,color:"#ffe83d",weight:30},
+  {id:"soldat",name:"Soldat",role:"chaser",hp:64,speed:78,damage:12,radius:13,xp:2,color:"#ff5d5d",weight:24},
+  {id:"diviseur",name:"Diviseur",role:"chaser",hp:80,speed:62,damage:12,radius:16,xp:2,color:"#4dffd2",weight:12}
+);
