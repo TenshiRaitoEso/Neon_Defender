@@ -2,11 +2,6 @@
 
 Jeu de survie roguelite top-down, jouable directement dans un navigateur.
 
-## Lancer le jeu
-1. Extraire l'archive ZIP.
-2. Ouvrir `index.html` avec Chrome, Edge ou Firefox.
-3. Cliquer sur **Lancer une partie**.
-
 Aucun serveur, installation, compte ou connexion Internet n'est nécessaire.
 
 ## Commandes
@@ -29,20 +24,6 @@ Aucun serveur, installation, compte ou connexion Internet n'est nécessaire.
 - Interface responsive et effets visuels néon.
 
 - Événements dynamiques : Horde à éliminer et Balise à charger sous pression. Chaque événement réussi fait apparaître un coffre donnant un bonus, un soin et des crédits.
-
-## Architecture
-- `index.html` : structure et chargement.
-- `src/style.css` : interface.
-- `src/data.js` : données d'équilibrage, ennemis et bonus.
-- `src/storage.js` : sauvegarde locale.
-- `src/entities.js` : création des entités.
-- `src/systems.js` : règles et améliorations.
-- `src/ui.js` : interface et menus.
-- `src/game.js` : boucle de jeu, caméra, rendu et interactions.
-
-## À tester / prochaine étape
-Tester le nouvel équilibre sur plusieurs parties : fréquence des Tireurs, puissance des bonus, densité des vagues et difficulté des boss. Les valeurs sont prévues pour être ajustées après retour de jeu.
-
 
 ## Version 0.4 — Arsenal, événements et boss
 - Arsenal limité à 5 armes simultanées, Pulse Orb comprise.
