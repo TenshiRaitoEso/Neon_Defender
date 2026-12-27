@@ -10,7 +10,7 @@
     const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
     game={seed,rng:seed,player:Entities.player(cx,cy,meta),camera:{x:cx,y:cy},enemies:[],bullets:[],enemyBullets:[],mines:[],gems:[],drops:[],chests:[],particles:[],effects:[],elapsed:0,kills:0,spawn:0,bossAt:150,bosses:0,paused:false,over:false,won:false,coinsRun:0,shake:0,bonusMessage:"",bonusMessageTime:0,world:null,event:null,nextEvent:35,eventNumber:0};
     game.world=generateWorld(seed);
-    game.baseSpeed=game.player.speed;game.rerolls=3+Math.floor((SaveSystem.get().meta.reroll||0)/2);game.player.nextXp=Math.ceil(game.player.nextXp*.6);game.bonusMessage="DÉPLACE-TOI : TES ARMES TIRENT SEULES";game.bonusMessageTime=4;Portal.start();
+    game.baseSpeed=game.player.speed;game.rerolls=3+Math.floor((SaveSystem.get().meta.reroll||0)/2);game.player.nextXp=Math.ceil(game.player.nextXp*.6);Portal.start();
     screenMode="game";UI.hideAll();$("hud").classList.remove("hidden");$("touch-hint").classList.remove("hidden");last=performance.now();
   }
   function rand(){game.rng=(Math.imul(game.rng,1664525)+1013904223)>>>0;return game.rng/4294967296;}
@@ -95,7 +95,21 @@
     return !g||g.stat!==stat?v:g.op==="+"?v+g.value:v*g.value;
   }
   function rankStat(p,id,stat,base){const m=p.weaponMods[id]||{},n=m[stat]||0; if(stat==="damage")return base*Math.pow(1.24,n);if(stat==="cooldown")return base*Math.pow(.84,n);if(stat==="range"&&id==="lightning")return base*Math.pow(1.3,n);if(stat==="range")return base+n*18;if(stat==="targets")return base+n*2;if(stat==="count"||stat==="shots"||stat==="pierce")return base+n;if(stat==="radius"&&id==="nova")return base*Math.pow(1.28,n);if(stat==="radius"&&id==="mine")return base*Math.pow(1.25,n);if(stat==="radius"&&id==="cryo")return base*Math.pow(1.25,n);if(stat==="radius")return base*Math.pow(1.15,n);return base;}
+  function droneCount(p){const l=p.weapons.drone;return l?weaponStat(p,"drone","count",GameData.weapons.drone.count+Math.floor((l-1)/2)):0;}
+  function moveDrones(dt){
+    const p=game.player,list=game.drones=game.drones||[],n=droneCount(p),t=game.elapsed;
+    while(list.length<n)list.push({x:p.x,y:p.y,a:0,seed:list.length*2.4+Math.random()});list.length=n;
+    list.forEach((d,i)=>{
+      // Vol plané : position qui dérive autour du joueur, sans orbite régulière
+      const base=i*Math.PI*2/n+Math.sin(t*.45+d.seed)*1.3,R=68+Math.sin(t*1.1+d.seed*3)*26;
+      const tx=p.x+Math.cos(base)*R,ty=p.y+Math.sin(base)*R+Math.sin(t*3+d.seed)*7,k=Math.min(1,dt*4);
+      d.x+=(tx-d.x)*k;d.y+=(ty-d.y)*k;
+      const foe=Systems.nearest(d,game.enemies,GameData.weapons.drone.range),want=foe?Math.atan2(foe.y-d.y,foe.x-d.x):(game.face??-Math.PI/2);
+      d.a+=Math.atan2(Math.sin(want-d.a),Math.cos(want-d.a))*Math.min(1,dt*10);
+    });
+  }
   function attack(dt){
+    moveDrones(dt);
     const p=game.player;
     for(const id of Object.keys(p.weapons)){
       const lvl=p.weapons[id],def=GameData.weapons[id],mods=p.weaponMods[id]||{},damage=weaponStat(p,id,"damage",def.damage)*p.damageMultiplier*Math.pow(1.06,lvl-1),rate=weaponStat(p,id,"cooldown",def.cooldown)/(p.fireRate*(1+(lvl-1)*.035));
@@ -121,7 +135,7 @@
         }else if(id==="nova"){
           const radius=weaponStat(p,id,"radius",def.range)+lvl*5;effect("nova",{x:p.x,y:p.y,r:radius,life:.42,color:def.color});game.enemies.forEach(e=>{if(Systems.distance(p,e)<radius){damageEnemy(e,damage,def.color);const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*45;e.y+=Math.sin(a)*45;}});
         }else if(id==="drone"){
-          const count=weaponStat(p,id,"count",def.count+Math.floor((lvl-1)/2));for(let i=0;i<count;i++){const a=game.elapsed*1.7+i*Math.PI*2/count,dx=Math.cos(a)*72,dy=Math.sin(a)*72,origin={x:p.x+dx,y:p.y+dy},target=Systems.nearest(origin,game.enemies,def.range);if(target){const ang=Math.atan2(target.y-origin.y,target.x-origin.x);game.bullets.push({x:origin.x,y:origin.y,vx:Math.cos(ang)*def.speed,vy:Math.sin(ang)*def.speed,damage,color:def.color,life:1.5,r:4,trail:[],pierce:1,hitIds:[]});effect("muzzle",{x:origin.x,y:origin.y,life:.1,color:def.color});}}
+          const count=weaponStat(p,id,"count",def.count+Math.floor((lvl-1)/2));for(const origin of game.drones){const target=Systems.nearest(origin,game.enemies,def.range);if(target){const ang=Math.atan2(target.y-origin.y,target.x-origin.x);game.bullets.push({x:origin.x,y:origin.y,vx:Math.cos(ang)*def.speed,vy:Math.sin(ang)*def.speed,damage,color:def.color,life:1.5,r:4,trail:[],pierce:1,hitIds:[]});effect("muzzle",{x:origin.x,y:origin.y,life:.1,color:def.color});}}
         }else if(id==="mine"){
           const count=weaponStat(p,id,"count",def.count+Math.floor((lvl-1)/3));for(let i=0;i<count;i++){const a=rand()*Math.PI*2,r=35+rand()*45;game.mines.push({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,damage,radius:weaponStat(p,id,"radius",def.radius),life:9,color:def.color,armed:.45});}
         }else if(id==="cryo"){
@@ -144,17 +158,25 @@
           for(let i=0,n=weaponStat(p,id,"count",def.count);i<n&&seen.length;i++){const t=seen.splice(Math.random()*seen.length|0,1)[0],R=weaponStat(p,id,"radius",def.range);
             game.enemies.forEach(e=>{if(Math.hypot(e.x-t.x,e.y-t.y)<R+e.r)damageEnemy(e,damage,def.color);});effect("nova",{x:t.x,y:t.y,r:R,life:.35,color:def.color});}
         }else if(id==="prism"){
-          // Prisme : un rayon frappe une cible puis se divise en trois rayons colorés.
+          // Prisme : chaque éventail vise des ennemis ; avec l’amélioration, les rayons qui touchent se redivisent.
           const first=Systems.nearest(p,game.enemies,def.range);
           if(first){
-            const base=Math.atan2(first.y-p.y,first.x-p.x),each=Math.ceil(weaponStat(p,id,"pierce",def.pierce)/2);
-            const burn=e=>{damageEnemy(e,damage,def.color);e.burnTimer=1.6;e.burnDamage=damage*.12;};
-            effect("prismbeam",{x1:p.x,y1:p.y,x2:first.x,y2:first.y,life:.3,color:"#ffffff"});burn(first);
-            [["#ff5cc8",-.7],["#ffe83d",0],["#4dffd2",.7]].forEach(([color,off])=>{
-              const ux=Math.cos(base+off),uy=Math.sin(base+off),len=320;
-              game.enemies.map(e=>({e,along:(e.x-first.x)*ux+(e.y-first.y)*uy,side:Math.abs((e.x-first.x)*uy-(e.y-first.y)*ux)})).filter(v=>v.e!==first&&v.along>0&&v.along<len&&v.side<v.e.r+15).sort((a,b)=>a.along-b.along).slice(0,each).forEach(v=>burn(v.e));
-              effect("prismbeam",{x1:first.x,y1:first.y,x2:first.x+ux*len,y2:first.y+uy*len,life:.34,color});
-            });
+            const each=Math.ceil(weaponStat(p,id,"pierce",def.pierce)/2),len=320,used=new Set([first]);
+            const burn=(e,dmg)=>{damageEnemy(e,dmg,def.color);e.burnTimer=1.6;e.burnDamage=dmg*.12;};
+            const fan=(from,base,level,dmg)=>{
+              const targets=game.enemies.filter(e=>!used.has(e)&&e.hp>0&&Math.hypot(e.x-from.x,e.y-from.y)<len).sort((a,b)=>Systems.distance(from,a)-Systems.distance(from,b)).slice(0,3);
+              targets.forEach(t=>used.add(t));
+              ["#ff5cc8","#ffe83d","#4dffd2"].forEach((color,i)=>{
+                // Vise une cible ; sinon reste en éventail
+                const t=targets[i],angle=t?Math.atan2(t.y-from.y,t.x-from.x):base+(i-1)*.7,ux=Math.cos(angle),uy=Math.sin(angle);
+                const hits=game.enemies.map(e=>({e,along:(e.x-from.x)*ux+(e.y-from.y)*uy,side:Math.abs((e.x-from.x)*uy-(e.y-from.y)*ux)})).filter(v=>v.e!==from&&v.along>0&&v.along<len&&v.side<v.e.r+15).sort((a,b)=>a.along-b.along).slice(0,each);
+                hits.forEach(v=>burn(v.e,dmg));
+                effect("prismbeam",{x1:from.x,y1:from.y,base,off:Math.atan2(Math.sin(angle-base),Math.cos(angle-base)),len,life:.5,color,thin:1/(1+level*.9)});
+                if(t&&level<(mods.depth||0))fan(t,angle,level+1,dmg*.7);
+              });
+            };
+            effect("prismbeam",{x1:p.x,y1:p.y,x2:first.x,y2:first.y,main:true,life:.42,color:"#ffe83d"});burn(first,damage);
+            fan(first,Math.atan2(first.y-p.y,first.x-p.x),0,damage);
           }
         }
         // Son seulement si un projectile ou un rayon est parti, ou si un ennemi a été touché.
@@ -266,16 +288,31 @@
     game.enemies.forEach(e=>{ctx.save();ctx.shadowBlur=e.boss?24:0;const col=tint(e,e.color);ctx.shadowColor=col;ctx.fillStyle=e.hitFlash>0?"#ffffff":col;ctx.translate(e.x,e.y);Scenery.enemy(ctx,e,ctx.fillStyle,Math.atan2(game.player.y-e.y,game.player.x-e.x),game.elapsed);if(e.boss){ctx.fillStyle="#fff";ctx.fillRect(-35,-e.r-15,70,5);ctx.fillStyle="#ff315f";ctx.fillRect(-35,-e.r-15,70*Math.max(0,e.hp/e.maxHp),5);}ctx.restore();});
     const p=game.player;
     if(p.weapons.blades){for(let i=0;i<weaponStat(p,"blades","count",GameData.weapons.blades.count);i++){const a=game.elapsed*4.2+i*Math.PI*2/weaponStat(p,"blades","count",GameData.weapons.blades.count);ctx.save();ctx.shadowBlur=18;ctx.shadowColor="#ff55cf";ctx.fillStyle="#ff55cf";ctx.translate(p.x+Math.cos(a)*59,p.y+Math.sin(a)*59);ctx.rotate(a+Math.PI/4);ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(5,0);ctx.lineTo(0,16);ctx.lineTo(-5,0);ctx.closePath();ctx.fill();ctx.restore();}}
-    if(p.weapons.drone){const n=weaponStat(p,"drone","count",GameData.weapons.drone.count+Math.floor((p.weapons.drone-1)/2));for(let i=0;i<n;i++){const a=game.elapsed*1.7+i*Math.PI*2/n;ctx.save();ctx.fillStyle=GameData.weapons.drone.color;ctx.shadowBlur=12;ctx.shadowColor=GameData.weapons.drone.color;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*72,p.y+Math.sin(a)*72,7,0,Math.PI*2);ctx.fill();ctx.restore();}}
-    if(p.weapons.cryo){ctx.save();ctx.strokeStyle=GameData.weapons.cryo.color;ctx.globalAlpha=.28+.12*Math.sin(game.elapsed*3);ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,25+Math.sin(game.elapsed*2)*3,0,Math.PI*2);ctx.stroke();ctx.restore();}
-    if(p.weapons.prism){ctx.save();ctx.strokeStyle=GameData.weapons.prism.color;ctx.globalAlpha=.65;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,18+Math.sin(game.elapsed*5)*2,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    for(const d of p.weapons.drone?game.drones||[]:[]){
+      ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);const col=GameData.weapons.drone.color;
+      const shape=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x,y));ctx.closePath();ctx.fill();ctx.stroke();};
+      ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.shadowBlur=8;ctx.shadowColor=col;
+      ctx.fillStyle="#fff";ctx.fillRect(-13-Math.random()*4,-2,6,4);
+      shape([[1,-3],[-6,-11],[-10,-10],[-6,-3]],"#12301c");shape([[1,3],[-6,11],[-10,10],[-6,3]],"#12301c");
+      shape([[13,0],[3,-4],[-7,-4],[-9,0],[-7,4],[3,4]],"#1d4a2b");shape([[7,0],[1,-2],[-2,0],[1,2]],col);
+      ctx.restore();
+    }
     game.effects.forEach(e=>{const k=1-e.life/e.max;ctx.save();ctx.globalAlpha=Math.max(0,1-k);ctx.strokeStyle=e.color;ctx.fillStyle=e.color;ctx.shadowBlur=18;ctx.shadowColor=e.color;ctx.lineWidth=e.type==="lightning"?3:2;
       if(e.type==="cryo"){ctx.globalAlpha*=.25;ctx.fillStyle=e.color;ctx.beginPath();ctx.arc(e.x,e.y,e.r*k,0,Math.PI*2);ctx.fill();ctx.globalAlpha=Math.max(0,1-k);ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,e.r*k,0,Math.PI*2);ctx.stroke();}
       else if(e.type==="prismbeam"){
-        const g=Math.min(1,k*3.5),x=e.x1+(e.x2-e.x1)*g,y=e.y1+(e.y2-e.y1)*g,fade=Math.max(0,1-k);
-        ctx.lineCap="round";ctx.shadowBlur=0;
-        for(const [w,al,col] of [[18,.18,e.color],[9,.45,e.color],[3,1,"#ffffff"]]){ctx.strokeStyle=col;ctx.lineWidth=w*(.35+.65*fade);ctx.globalAlpha=al*fade;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(x,y);ctx.stroke();}
-        ctx.globalAlpha=fade;ctx.fillStyle="#fff";ctx.translate(x,y);ctx.rotate(k*6);const z=11*fade+2;ctx.beginPath();for(let i=0;i<8;i++){const q=i*Math.PI/4,rr=i%2?z*.3:z;ctx.lineTo(Math.cos(q)*rr,Math.sin(q)*rr);}ctx.fill();
+        const fade=Math.min(1,(1-k)*2.2);ctx.shadowBlur=0;ctx.lineCap="round";ctx.globalCompositeOperation="lighter";
+        let x2=e.x2,y2=e.y2;
+        // Les trois rayons s'ouvrent en éventail depuis le cristal
+        if(!e.main){const q=e.base+e.off*Math.min(1,k*2.5);x2=e.x1+Math.cos(q)*e.len;y2=e.y1+Math.sin(q)*e.len;}
+        const dx=x2-e.x1,dy=y2-e.y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+        const beam=(w,al,col)=>{const thin=e.thin||1;w*=thin;ctx.globalAlpha=al*fade*thin;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(e.x1+nx*w,e.y1+ny*w);ctx.lineTo(x2,y2);ctx.lineTo(e.x1-nx*w,e.y1-ny*w);ctx.fill();};
+        if(e.main){ctx.strokeStyle=e.color;for(const [w,al] of [[14,.2],[7,.5]]){ctx.globalAlpha=al*fade;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(x2,y2);ctx.stroke();}
+          ctx.strokeStyle="#fff";ctx.globalAlpha=fade;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(e.x1,e.y1);ctx.lineTo(x2,y2);ctx.stroke();}
+        else{beam(11,.3,e.color);beam(5,.85,e.color);beam(1.5,1,"#fff");}
+        // Impulsions d'énergie qui parcourent le rayon
+        ctx.fillStyle="#fff";for(let i=0;i<3;i++){const u=(k*2.2+i/3)%1;ctx.globalAlpha=fade*(1-u*.5);ctx.beginPath();ctx.arc(e.x1+dx*u,e.y1+dy*u,4.5-u*2,0,Math.PI*2);ctx.fill();}
+        if(e.main){ctx.translate(x2,y2);ctx.rotate(k*5);ctx.globalAlpha=fade;ctx.strokeStyle="#fff";ctx.lineWidth=2;
+          for(const s of [16,9]){ctx.beginPath();for(let i=0;i<3;i++){const q=i*2.094+(s<10?Math.PI:0);ctx.lineTo(Math.cos(q)*s,Math.sin(q)*s);}ctx.closePath();ctx.stroke();}}
       }
       else if(e.type==="aura"){ctx.shadowBlur=0;ctx.globalAlpha=.09*(1-k);ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1-k;for(let i=0;i<10;i++){const q=i*2.4+game.elapsed,d=e.r*(.35+((i*.37+k)%1)*.65);ctx.fillRect(e.x+Math.cos(q)*d,e.y+Math.sin(q)*d,3,3);}}
       else if(e.type==="frost-hit"){ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,8+22*k,0,Math.PI*2);ctx.stroke();}

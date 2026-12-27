@@ -227,6 +227,18 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+Éventails en cascade|Cascading Fans
++1 éventail : les rayons qui touchent se redivisent en 3.|+1 fan: rays that hit split into 3 again.
++180 de portée.|+180 range.
++30 de rayon d'orbite.|+30 orbit radius.
+-35 % de recharge.|-35% cooldown.
+ralentissement +8 points.|slow +8 points.
++1 étoile par salve.|+1 star per volley.
++1 impact par salve.|+1 strike per volley.
++1 éclat par salve.|+1 shard per volley.
++4 étoiles par salve.|+4 stars per volley.
++4 impacts par salve.|+4 strikes per volley.
++4 éclats par salve.|+4 shards per volley.
 Essaim|Swarmling
 Soldat|Soldier
 Diviseur|Splitter

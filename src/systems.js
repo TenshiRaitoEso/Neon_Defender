@@ -35,7 +35,7 @@ window.Systems = {
       const ranks=player.weaponMods[id]||{};
       if(player.weapons[id]>=this.MAX)continue;
       for(const b of branches){
-        if((ranks[b.stat]||0)<6) pool.push({id:b.id,name:b.name,icon:GameData.weapons[id].icon,desc:b.desc,type:"weaponMod",weapon:id,stat:b.stat,value:b.value,choiceKind:"upgrade",level:player.weapons[id]+1});
+        if((ranks[b.stat]||0)<(b.max||6)) pool.push({id:b.id,name:b.name,icon:GameData.weapons[id].icon,desc:b.desc,type:"weaponMod",weapon:id,stat:b.stat,value:b.value,choiceKind:"upgrade",level:player.weapons[id]+1});
       }
     }
     const result=[];

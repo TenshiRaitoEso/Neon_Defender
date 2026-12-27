@@ -39,7 +39,7 @@ window.GameData = {
     railgun:[{id:"railgun_pierce",name:"Projectile traversant",desc:"Railgun : traverse +2 ennemis.",stat:"pierce",value:2},{id:"railgun_damage",name:"Noyau perforant",desc:"Railgun : dégâts +25 %.",stat:"damage",value:.25},{id:"railgun_rate",name:"Rechargement magnétique",desc:"Railgun : recharge -15 %.",stat:"cooldown",value:.15}],
     drone:[{id:"drone_count",name:"Escadron",desc:"Drone sentinelle : +1 drone orbital.",stat:"count",value:1},{id:"drone_damage",name:"Munitions intelligentes",desc:"Drone sentinelle : dégâts +25 %.",stat:"damage",value:.25},{id:"drone_rate",name:"Cadence autonome",desc:"Drone sentinelle : recharge -18 %.",stat:"cooldown",value:.18}],
     mine:[{id:"mine_count",name:"Déploiement multiple",desc:"Mines : +1 mine par déploiement.",stat:"count",value:1},{id:"mine_radius",name:"Charge étendue",desc:"Mines : rayon d'explosion +25 %.",stat:"radius",value:.25},{id:"mine_damage",name:"Charge renforcée",desc:"Mines : dégâts +25 %.",stat:"damage",value:.25}],
-    cryo:[{id:"cryo_radius",name:"Front glaciaire",desc:"Cryo-Sphère : rayon +25 %.",stat:"radius",value:.25},{id:"cryo_slow",name:"Zéro absolu",desc:"Cryo-Sphère : ralentissement renforcé.",stat:"slow",value:.08},{id:"cryo_damage",name:"Cristaux perforants",desc:"Cryo-Sphère : dégâts +25 %.",stat:"damage",value:.25}],
+    cryo:[{id:"cryo_radius",name:"Front glaciaire",desc:"Cryo-Sphère : rayon +25 %.",stat:"radius",value:.25},{id:"cryo_slow",name:"Zéro absolu",desc:"Cryo-Sphère : ralentissement +8 points.",stat:"slow",value:.08},{id:"cryo_damage",name:"Cristaux perforants",desc:"Cryo-Sphère : dégâts +25 %.",stat:"damage",value:.25}],
     seeker:[{id:"seeker_count",name:"Salve élargie",desc:"Missiles : +1 missile par salve.",stat:"count",value:1},{id:"seeker_damage",name:"Charge thermite",desc:"Missiles : dégâts +25 %.",stat:"damage",value:.25},{id:"seeker_speed",name:"Propulsion vectorielle",desc:"Missiles : vitesse +20 %.",stat:"speed",value:.20}],
     prism:[{id:"prism_pierce",name:"Réfraction multiple",desc:"Prisme : traverse +2 ennemis.",stat:"pierce",value:2},{id:"prism_damage",name:"Spectre concentré",desc:"Prisme : dégâts +25 %.",stat:"damage",value:.25},{id:"prism_rate",name:"Cadence photonique",desc:"Prisme : recharge -18 %.",stat:"cooldown",value:.18}]
   },
@@ -93,16 +93,16 @@ window.GameData = {
 
 // Améliorations GOLD : une au choix quand une arme atteint le niveau 5.
 GameData.gold={
-  pulse:[{name:"Or : Multiplication",stat:"shots",op:"+",value:2,desc:"+2 projectiles par salve."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"range",op:"+",value:180,desc:"Portée fortement augmentée."}],
-  blades:[{name:"Or : Multiplication",stat:"count",op:"+",value:2,desc:"+2 lames orbitales."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"range",op:"+",value:30,desc:"Orbite bien plus large."}],
+  pulse:[{name:"Or : Multiplication",stat:"shots",op:"+",value:2,desc:"+2 projectiles par salve."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"range",op:"+",value:180,desc:"+180 de portée."}],
+  blades:[{name:"Or : Multiplication",stat:"count",op:"+",value:2,desc:"+2 lames orbitales."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"range",op:"+",value:30,desc:"+30 de rayon d’orbite."}],
   lightning:[{name:"Or : Multiplication",stat:"targets",op:"+",value:4,desc:"+4 ennemis touchés par chaîne."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"range",op:"*",value:1.5,desc:"+50 % de portée et de rebond."}],
-  nova:[{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Ondes bien plus fréquentes."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"radius",op:"*",value:1.4,desc:"+40 % de rayon."}],
-  railgun:[{name:"Or : Multiplication",stat:"pierce",op:"+",value:8,desc:"Traverse 8 ennemis de plus."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Tirs bien plus fréquents."}],
-  drone:[{name:"Or : Multiplication",stat:"count",op:"+",value:2,desc:"+2 drones."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Tirs bien plus fréquents."}],
+  nova:[{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"radius",op:"*",value:1.4,desc:"+40 % de rayon."}],
+  railgun:[{name:"Or : Multiplication",stat:"pierce",op:"+",value:8,desc:"Traverse 8 ennemis de plus."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."}],
+  drone:[{name:"Or : Multiplication",stat:"count",op:"+",value:2,desc:"+2 drones."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."}],
   mine:[{name:"Or : Multiplication",stat:"count",op:"+",value:2,desc:"+2 mines par déploiement."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"radius",op:"*",value:1.5,desc:"+50 % de rayon d'explosion."}],
-  cryo:[{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Ondes bien plus fréquentes."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"radius",op:"*",value:1.4,desc:"+40 % de rayon."}],
-  seeker:[{name:"Or : Multiplication",stat:"count",op:"+",value:3,desc:"+3 missiles par salve."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Tirs bien plus fréquents."}],
-  prism:[{name:"Or : Multiplication",stat:"pierce",op:"+",value:8,desc:"Traverse 8 ennemis de plus."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Rayons bien plus fréquents."}]
+  cryo:[{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Portée",stat:"radius",op:"*",value:1.4,desc:"+40 % de rayon."}],
+  seeker:[{name:"Or : Multiplication",stat:"count",op:"+",value:3,desc:"+3 missiles par salve."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."}],
+  prism:[{name:"Or : Multiplication",stat:"pierce",op:"+",value:8,desc:"Traverse 8 ennemis de plus."},{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."}]
 };
 
 // Objets passifs : 5 par partie, niveau 5 maximum, proposés quand l’arsenal est complet.
@@ -128,8 +128,8 @@ for(const [id,o] of Object.entries(GameData.items))if(o.cost)GameData.unlockable
   for(const [id,name,icon,desc,stats,extra,val,cost] of W){
     D.weapons[id]={name,icon,description:desc,...stats};
     D.upgrades.push({id,name,icon,desc,type:"weapon"});
-    D.weaponBranches[id]=[{id:id+"_d",name:"Puissance",desc:"Dégâts +25 %.",stat:"damage",value:.25},{id:id+"_c",name:"Cadence",desc:"Recharge -15 %.",stat:"cooldown",value:.15},{id:id+"_x",name:extra==="radius"?"Zone élargie":"Quantité",desc:extra==="radius"?"Rayon +15 %.":"Tirs supplémentaires.",stat:extra,value:val}];
-    D.gold[id]=[{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"Tirs bien plus fréquents."},{name:extra==="radius"?"Or : Portée":"Or : Multiplication",stat:extra,op:extra==="radius"?"*":"+",value:extra==="radius"?1.4:4,desc:extra==="radius"?"+40 % de rayon.":"Beaucoup plus de tirs."}];
+    D.weaponBranches[id]=[{id:id+"_d",name:"Puissance",desc:"Dégâts +25 %.",stat:"damage",value:.25},{id:id+"_c",name:"Cadence",desc:"Recharge -15 %.",stat:"cooldown",value:.15},{id:id+"_x",name:extra==="radius"?"Zone élargie":"Quantité",desc:extra==="radius"?"Rayon +15 %.":{nova_star:"+1 étoile par salve.",orbital:"+1 impact par salve.",shard:"+1 éclat par salve."}[id],stat:extra,value:val}];
+    D.gold[id]=[{name:"Or : Puissance",stat:"damage",op:"*",value:1.6,desc:"+60 % de dégâts."},{name:"Or : Cadence",stat:"cooldown",op:"*",value:.65,desc:"-35 % de recharge."},{name:extra==="radius"?"Or : Portée":"Or : Multiplication",stat:extra,op:extra==="radius"?"*":"+",value:extra==="radius"?1.4:4,desc:extra==="radius"?"+40 % de rayon.":({nova_star:"+4 étoiles par salve.",orbital:"+4 impacts par salve.",shard:"+4 éclats par salve."}[id])}];
     if(cost)D.unlockables.push({id,kind:"weapon",name,icon,desc,cost});
   }
   const I=[["vitality","♡","Cœur renforcé","+12 PV maximum par niveau.",0],["power","▲","Noyau de puissance","+5 % de dégâts par niveau.",0],["magnet","◎","Bobine magnétique","+10 % de rayon de ramassage par niveau.",0],["haste","»","Horloge accélérée","+4 % de cadence par niveau.",300],["thorns","✳","Champ d’épines","Blesse les ennemis proches quand tu es touché.",300]];
@@ -142,3 +142,5 @@ GameData.enemies.push(
   {id:"soldat",name:"Soldat",role:"chaser",hp:64,speed:78,damage:12,radius:13,xp:2,color:"#ff5d5d",weight:24},
   {id:"diviseur",name:"Diviseur",role:"chaser",hp:80,speed:62,damage:12,radius:16,xp:2,color:"#4dffd2",weight:12}
 );
+
+GameData.weaponBranches.prism.push({id:"prism_depth",name:"Éventails en cascade",desc:"+1 éventail : les rayons qui touchent se redivisent en 3.",stat:"depth",value:1,max:2});
