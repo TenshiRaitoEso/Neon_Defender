@@ -36,7 +36,7 @@ window.UI = (() => {
     if(id==="aura"||id==="orbital")lines.push(`Rayon d'explosion : ${Math.round(au("radius",d.range*Math.pow(1.15,rank("radius"))))}`);
     if(G)lines.push(`GOLD : ${G.desc}`);
     const labels={depth:"Éventails en cascade",damage:"Puissance",cooldown:"Recharge",range:"Portée / rayon",targets:"Cibles",count:"Unités",shots:"Projectiles",pierce:"Perforation",radius:"Rayon"};
-    const active=Object.entries(mods).filter(([,v])=>v>0).map(([k,v])=>`${labels[k]||k} : rang ${v}`);
+    const active=Object.entries(mods).filter(([,v])=>v>0).map(([k,v])=>`${labels[k]||GameData.weaponBranches[id].find(b=>b.stat===k)?.name||k} : rang ${v}`);
     lines.push(`Améliorations spécialisées : ${active.length?active.join(" · "):"Aucune"}`);
     lines.push("Les statistiques incluent les bonus permanents et les rangs de l'arme.");
     return lines.join("\n");

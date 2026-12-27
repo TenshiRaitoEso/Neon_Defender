@@ -144,3 +144,18 @@ GameData.enemies.push(
 );
 
 GameData.weaponBranches.prism.push({id:"prism_depth",name:"Éventails en cascade",desc:"+1 éventail : les rayons qui touchent se redivisent en 3.",stat:"depth",value:1,max:2});
+
+// Une amélioration unique par arme.
+GameData.weaponBranches.pulse.push({id:"u_pulse",name:"Orbes explosifs",desc:"Les orbes explosent à l’impact, avec une zone plus large à chaque rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.blades.push({id:"u_blades",name:"Double orbite",desc:"Un second anneau de lames tourne en sens inverse, plus loin.",stat:"u",value:1,max:1});
+GameData.weaponBranches.lightning.push({id:"u_lightning",name:"Arc paralysant",desc:"Les ennemis foudroyés sont ralentis de 30 % par rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.nova.push({id:"u_nova",name:"Onde ardente",desc:"L’onde enflamme les ennemis, plus fort à chaque rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.railgun.push({id:"u_railgun",name:"Canons multiples",desc:"Rang 1 : tir arrière. Rang 2 : tirs sur les côtés.",stat:"u",value:1,max:2});
+GameData.weaponBranches.drone.push({id:"u_drone",name:"Tirs guidés",desc:"Les tirs des drones suivent leur cible.",stat:"u",value:1,max:1});
+GameData.weaponBranches.mine.push({id:"u_mine",name:"Fragmentation",desc:"Chaque explosion projette 4 éclats par rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.cryo.push({id:"u_cryo",name:"Brisure",desc:"Les ennemis ralentis subissent +25 % de dégâts par rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.seeker.push({id:"u_seeker",name:"Ogives explosives",desc:"Les missiles explosent à l’impact, avec une zone plus large à chaque rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.nova_star.push({id:"u_nova_star",name:"Étoiles perforantes",desc:"Chaque étoile traverse 2 ennemis de plus par rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.aura.push({id:"u_aura",name:"Aura vampirique",desc:"Rend 0,4 PV par rang à chaque impulsion qui touche.",stat:"u",value:1,max:2});
+GameData.weaponBranches.orbital.push({id:"u_orbital",name:"Choc sismique",desc:"Les ennemis frappés sont ralentis de 30 % par rang.",stat:"u",value:1,max:2});
+GameData.weaponBranches.shard.push({id:"u_shard",name:"Éclats traqueurs",desc:"Les éclats poursuivent les ennemis.",stat:"u",value:1,max:1});

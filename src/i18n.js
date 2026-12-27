@@ -227,6 +227,32 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+Orbes explosifs|Explosive Orbs
+Les orbes explosent à l'impact, avec une zone plus large à chaque rang.|Orbs explode on impact, wider at each rank.
+Double orbite|Double Orbit
+Un second anneau de lames tourne en sens inverse, plus loin.|A second, wider ring of blades spins the other way.
+Arc paralysant|Stunning Arc
+Les ennemis foudroyés sont ralentis de 30 % par rang.|Struck enemies are slowed by 30% per rank.
+Onde ardente|Burning Wave
+L'onde enflamme les ennemis, plus fort à chaque rang.|The wave sets enemies on fire, hotter at each rank.
+Canons multiples|Multi Cannons
+Rang 1 : tir arrière. Rang 2 : tirs sur les côtés.|Rank 1: rear shot. Rank 2: side shots.
+Tirs guidés|Guided Shots
+Les tirs des drones suivent leur cible.|Drone shots home in on their target.
+Fragmentation|Fragmentation
+Chaque explosion projette 4 éclats par rang.|Each explosion throws 4 shards per rank.
+Brisure|Shatter
+Les ennemis ralentis subissent +25 % de dégâts par rang.|Slowed enemies take +25% damage per rank.
+Ogives explosives|Warheads
+Les missiles explosent à l'impact, avec une zone plus large à chaque rang.|Missiles explode on impact, wider at each rank.
+Étoiles perforantes|Piercing Stars
+Chaque étoile traverse 2 ennemis de plus par rang.|Each star pierces 2 more enemies per rank.
+Aura vampirique|Vampiric Aura
+Rend 0,4 PV par rang à chaque impulsion qui touche.|Restores 0.4 HP per rank on each pulse that hits.
+Choc sismique|Seismic Shock
+Les ennemis frappés sont ralentis de 30 % par rang.|Struck enemies are slowed by 30% per rank.
+Éclats traqueurs|Hunting Shards
+Les éclats poursuivent les ennemis.|Shards chase enemies.
 Voir les détails ›|View details ›
 Boutique :|Shop:
 STATISTIQUES DE BASE (niveau 1)|BASE STATS (level 1)

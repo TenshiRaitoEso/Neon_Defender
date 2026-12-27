@@ -89,7 +89,7 @@
   }
   function burst(x,y,color,n=8,power=150){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=25+Math.random()*power;game.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.42,max:.7,color,size:1.5+Math.random()*2.5});}}
   function effect(type,data){game.effects.push({type,life:data.life||.35,max:data.life||.35,...data});}
-  function damageEnemy(e,amount,color){if(Math.random()<.06*((game.player.items||{}).crit||0))amount*=2;game.hits=(game.hits||0)+1;e.hp-=amount;e.hitFlash=.09;if(color)burst(e.x,e.y,color,2,65);}
+  function damageEnemy(e,amount,color){game.struck?.push(e);if(e.slowTimer>0)amount*=1+.25*uniq("cryo");if(Math.random()<.06*((game.player.items||{}).crit||0))amount*=2;game.hits=(game.hits||0)+1;e.hp-=amount;e.hitFlash=.09;if(color)burst(e.x,e.y,color,2,65);}
   function weaponStat(p,id,stat,base){
     const v=rankStat(p,id,stat,base),i=p.gold&&p.gold[id],g=i===undefined?null:GameData.gold[id][i];
     return !g||g.stat!==stat?v:g.op==="+"?v+g.value:v*g.value;
@@ -108,6 +108,28 @@
       d.a+=Math.atan2(Math.sin(want-d.a),Math.cos(want-d.a))*Math.min(1,dt*10);
     });
   }
+  function uniq(id){return game.player.weaponMods[id]?.u||0;}
+  // Effets des améliorations uniques, appliqués juste après le tir de l’arme
+  function special(id,def,damage,nb,nf){
+    const n=uniq(id),p=game.player,hit=game.struck;game.struck=null;if(!n)return;
+    for(const b of game.bullets.slice(nb)){
+      if(id==="pulse"||id==="seeker")b.splash=30+22*n;
+      if(id==="nova_star")b.pierce+=2*n;
+      if(id==="drone"||id==="shard"){b.homing=true;b.turn=5;b.kind=undefined;}
+    }
+    if(id==="lightning"||id==="orbital")hit.forEach(e=>{e.slowTimer=1.5;e.slowFactor=Math.max(.3,1-.3*n);});
+    if(id==="nova")hit.forEach(e=>{e.burnTimer=2;e.burnDamage=damage*.12*n;});
+    if(id==="aura"&&hit.length)p.hp=Math.min(p.maxHp,p.hp+.4*n);
+    if(id==="railgun"){
+      const main=game.effects.slice(nf).find(e=>e.type==="railbeam");if(!main)return;
+      const a=Math.atan2(main.y2-main.y1,main.x2-main.x1),len=def.range;
+      for(const off of n>1?[Math.PI,Math.PI/2,-Math.PI/2]:[Math.PI]){
+        const ux=Math.cos(a+off),uy=Math.sin(a+off);
+        game.enemies.filter(e=>{const x=e.x-p.x,y=e.y-p.y,l=x*ux+y*uy;return l>0&&l<len&&Math.abs(x*uy-y*ux)<e.r+13;}).forEach(e=>damageEnemy(e,damage,def.color));
+        effect("railbeam",{x1:p.x,y1:p.y,x2:p.x+ux*len,y2:p.y+uy*len,life:.19,color:def.color});
+      }
+    }
+  }
   function attack(dt){
     moveDrones(dt);
     const p=game.player;
@@ -115,11 +137,11 @@
       const lvl=p.weapons[id],def=GameData.weapons[id],mods=p.weaponMods[id]||{},damage=weaponStat(p,id,"damage",def.damage)*p.damageMultiplier*Math.pow(1.06,lvl-1),rate=weaponStat(p,id,"cooldown",def.cooldown)/(p.fireRate*(1+(lvl-1)*.035));
       if(id==="blades"){
         const count=weaponStat(p,id,"count",def.count),orbit=weaponStat(p,id,"range",def.range);
-        for(let i=0;i<count;i++){const a=game.elapsed*4.2+i*Math.PI*2/count,x=p.x+Math.cos(a)*orbit,y=p.y+Math.sin(a)*orbit;for(const e of game.enemies){if(Math.hypot(e.x-x,e.y-y)<e.r+12){const key=`blade_${id}_${i}`;e[key]=(e[key]||0)-dt;if(e[key]<=0){damageEnemy(e,damage*.42*dt*9,def.color);e[key]=.16;effect("slash",{x,y,angle:a,life:.13,color:def.color});}}}}
+        for(let i=0;i<count*(1+uniq(id));i++){const out=i>=count,a=(out?-3:4.2)*game.elapsed+i*Math.PI*2/count,x=p.x+Math.cos(a)*orbit*(out?1.7:1),y=p.y+Math.sin(a)*orbit*(out?1.7:1);for(const e of game.enemies){if(Math.hypot(e.x-x,e.y-y)<e.r+12){const key=`blade_${id}_${i}`;e[key]=(e[key]||0)-dt;if(e[key]<=0){damageEnemy(e,damage*.42*dt*9,def.color);e[key]=.16;effect("slash",{x,y,angle:a,life:.13,color:def.color});}}}}
       }else{
         p[`cd_${id}`]=(p[`cd_${id}`]??Math.random()*.25)-dt;
         if(p[`cd_${id}`]>0)continue;p[`cd_${id}`]=rate;
-        const nb=game.bullets.length,nf=game.effects.length,nh=game.hits||0;
+        const nb=game.bullets.length,nf=game.effects.length,nh=game.hits||0;game.struck=[];
         if(id==="pulse"){
           const range=weaponStat(p,id,"range",def.range),target=Systems.nearest(p,game.enemies,range);if(target){const a=Math.atan2(target.y-p.y,target.x-p.x),shots=weaponStat(p,id,"shots",def.count);
             for(let i=0;i<shots;i++){const spread=(i-(shots-1)/2)*.075,ang=a+spread;game.bullets.push({x:p.x,y:p.y,vx:Math.cos(ang)*def.speed,vy:Math.sin(ang)*def.speed,damage,color:def.color,life:1.8,r:6,trail:[],pierce:1,hitIds:[]});}effect("muzzle",{x:p.x,y:p.y,life:.12,color:def.color});}
@@ -179,6 +201,7 @@
             fan(first,Math.atan2(first.y-p.y,first.x-p.x),0,damage);
           }
         }
+        special(id,def,damage,nb,nf);
         // Son seulement si un projectile ou un rayon est parti, ou si un ennemi a été touché.
         if(game.bullets.length>nb||(game.hits||0)>nh||game.effects.slice(nf).some(e=>e.type==="railbeam"||e.type==="prismbeam"))Sfx.play("shot");
       }
@@ -221,7 +244,7 @@
     game.camera.x+=(p.x-game.camera.x)*Math.min(1,dt*7.5);game.camera.y+=(p.y-game.camera.y)*Math.min(1,dt*7.5);
     p.invuln=Math.max(0,p.invuln-dt);for(const id of Object.keys(p.buffs))p.buffs[id]=Math.max(0,p.buffs[id]-dt);p.shield=p.buffs.shield>0?1:0;
     attack(dt);
-    game.bullets.forEach(b=>{if(b.homing){const target=Systems.nearest(b,game.enemies,950);if(target){const desired=Math.atan2(target.y-b.y,target.x-b.x),current=Math.atan2(b.vy,b.vx);let delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current));const angle=current+Math.max(-b.turn*dt,Math.min(b.turn*dt,delta)),speed=Math.hypot(b.vx,b.vy);b.vx=Math.cos(angle)*speed;b.vy=Math.sin(angle)*speed;}}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.trail.push({x:b.x,y:b.y});if(b.trail.length>6)b.trail.shift();for(const e of game.enemies){if((b.pierce||1)>0&&!b.hitIds.includes(e)&&Systems.distance(b,e)<e.r+b.r){damageEnemy(e,b.damage,b.color);b.hitIds.push(e);b.pierce--;effect("impact",{x:b.x,y:b.y,life:.16,color:b.color});}}});
+    game.bullets.forEach(b=>{if(b.homing){const target=Systems.nearest(b,game.enemies,950);if(target){const desired=Math.atan2(target.y-b.y,target.x-b.x),current=Math.atan2(b.vy,b.vx);let delta=Math.atan2(Math.sin(desired-current),Math.cos(desired-current));const angle=current+Math.max(-b.turn*dt,Math.min(b.turn*dt,delta)),speed=Math.hypot(b.vx,b.vy);b.vx=Math.cos(angle)*speed;b.vy=Math.sin(angle)*speed;}}b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;b.trail.push({x:b.x,y:b.y});if(b.trail.length>6)b.trail.shift();for(const e of game.enemies){if((b.pierce||1)>0&&!b.hitIds.includes(e)&&Systems.distance(b,e)<e.r+b.r){damageEnemy(e,b.damage,b.color);b.hitIds.push(e);b.pierce--;if(b.splash){for(const o of game.enemies)if(o!==e&&Systems.distance(b,o)<b.splash+o.r)damageEnemy(o,b.damage*.4,b.color);effect("boom",{x:b.x,y:b.y,r:b.splash,life:.3,color:b.color});}effect("impact",{x:b.x,y:b.y,life:.16,color:b.color});}}});
     game.bullets=game.bullets.filter(b=>b.life>0&&b.pierce>0);
     game.enemies.forEach(e=>{
       const vx=p.x-e.x,vy=p.y-e.y,d=Math.hypot(vx,vy)||1,a=Math.atan2(vy,vx);let mx=Math.cos(a),my=Math.sin(a);
@@ -232,7 +255,7 @@
       e.slowTimer=Math.max(0,(e.slowTimer||0)-dt);const slow=e.slowTimer>0?(e.slowFactor||.5):1;e.x+=mx*e.speed*slow*dt;e.y+=my*e.speed*slow*dt;if(e.slowTimer<=0)e.slowFactor=1;if(e.burnTimer>0){e.burnTimer-=dt;e.burnTick=(e.burnTick||0)-dt;if(e.burnTick<=0){e.hp-=e.burnDamage||0;e.burnTick=.35;burst(e.x,e.y,"#f4ff91",1,20);}}e.hitFlash=Math.max(0,e.hitFlash-dt);
       if(p.shield&&Systems.distance(p,e)<p.r+e.r+14){if(!e.boss){const a=Math.atan2(e.y-p.y,e.x-p.x);e.x=p.x+Math.cos(a)*(p.r+e.r+16);e.y=p.y+Math.sin(a)*(p.r+e.r+16);}}else if(Systems.distance(p,e)<p.r+e.r&&p.invuln<=0){if(!p.shield)p.hp-=e.damage*(1+game.elapsed/1800)*(1-.06*lv("armor"))*(1-.02*(SaveSystem.get().meta.armorm||0));p.invuln=.48;Sfx.play("hurt");game.shake=5;if(lv("thorns"))game.enemies.forEach(o=>{if(Systems.distance(p,o)<120)damageEnemy(o,25*lv("thorns"),"#ff8fb1");});burst(p.x,p.y,"#ff527f",8);}
     });
-    game.mines.forEach(m=>{m.life-=dt;m.armed-=dt;const target=game.enemies.find(e=>Systems.distance(m,e)<m.radius*.48+e.r);if(m.armed<=0&&target){effect("boom",{x:m.x,y:m.y,r:m.radius,life:.45,color:m.color});game.enemies.forEach(e=>{if(Systems.distance(m,e)<m.radius)damageEnemy(e,m.damage,m.color);});m.life=0;}});game.mines=game.mines.filter(m=>m.life>0);
+    game.mines.forEach(m=>{m.life-=dt;m.armed-=dt;const target=game.enemies.find(e=>Systems.distance(m,e)<m.radius*.48+e.r);if(m.armed<=0&&target){effect("boom",{x:m.x,y:m.y,r:m.radius,life:.45,color:m.color});game.enemies.forEach(e=>{if(Systems.distance(m,e)<m.radius)damageEnemy(e,m.damage,m.color);});m.life=0;for(let i=0,q=4*uniq("mine");i<q;i++){const a=i*Math.PI*2/q;game.bullets.push({x:m.x,y:m.y,vx:Math.cos(a)*380,vy:Math.sin(a)*380,damage:m.damage*.35,color:m.color,life:.7,r:4,kind:"shard",trail:[],pierce:1,hitIds:[]});}}});game.mines=game.mines.filter(m=>m.life>0);
     game.enemyBullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(p.shield&&Systems.distance(p,b)<p.r+b.r+14)b.life=0;else if(Systems.distance(p,b)<p.r+b.r&&p.invuln<=0){if(!p.shield)p.hp-=b.damage*(1+game.elapsed/1800)*(1-.06*lv("armor"))*(1-.02*(SaveSystem.get().meta.armorm||0));p.invuln=.48;Sfx.play("hurt");b.life=0;game.shake=4;burst(p.x,p.y,"#ff527f",6);}});
     game.enemyBullets=game.enemyBullets.filter(b=>b.life>0).slice(-200);if(game.particles.length>(lowFx?80:200))game.particles.splice(0,game.particles.length-(lowFx?80:200));if(game.effects.length>60)game.effects.splice(0,game.effects.length-60);
     game.enemies=game.enemies.filter(e=>{
@@ -287,7 +310,7 @@
     game.mines.forEach(m=>FX.mine(ctx,m,game.elapsed));
     game.enemies.forEach(e=>{ctx.save();ctx.shadowBlur=e.boss?24:0;const col=tint(e,e.color);ctx.shadowColor=col;ctx.fillStyle=e.hitFlash>0?"#ffffff":col;ctx.translate(e.x,e.y);Scenery.enemy(ctx,e,ctx.fillStyle,Math.atan2(game.player.y-e.y,game.player.x-e.x),game.elapsed);if(e.boss){ctx.fillStyle="#fff";ctx.fillRect(-35,-e.r-15,70,5);ctx.fillStyle="#ff315f";ctx.fillRect(-35,-e.r-15,70*Math.max(0,e.hp/e.maxHp),5);}ctx.restore();});
     const p=game.player;
-    if(p.weapons.blades){const n=weaponStat(p,"blades","count",GameData.weapons.blades.count),R=weaponStat(p,"blades","range",GameData.weapons.blades.range);for(let i=0;i<n;i++)FX.blade(ctx,p.x,p.y,R,game.elapsed*4.2+i*Math.PI*2/n,GameData.weapons.blades.color);}
+    if(p.weapons.blades){const n=weaponStat(p,"blades","count",GameData.weapons.blades.count),R=weaponStat(p,"blades","range",GameData.weapons.blades.range);for(let i=0;i<n;i++){FX.blade(ctx,p.x,p.y,R,game.elapsed*4.2+i*Math.PI*2/n,GameData.weapons.blades.color);if(uniq("blades"))FX.blade(ctx,p.x,p.y,R*1.7,-game.elapsed*3+(i+n)*Math.PI*2/n,GameData.weapons.blades.color);}}
     for(const d of p.weapons.drone?game.drones||[]:[]){
       ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);const col=GameData.weapons.drone.color;
       const shape=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();pts.forEach(([x,y],i)=>ctx[i?"lineTo":"moveTo"](x,y));ctx.closePath();ctx.fill();ctx.stroke();};
