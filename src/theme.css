@@ -40,3 +40,6 @@ button.secondary{background:#35eaff0f;border:1px solid #35eaff55}
 .m-bar{height:8px;border-radius:8px;background:#ffffff14;margin-bottom:14px;overflow:hidden}
 .m-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd54a,#ff77d9)}
 .item-chip{border-color:#ffd54a88!important}
+button.m-card{font:inherit;color:inherit;cursor:pointer;width:100%}
+button.m-card:hover,button.m-card:focus-visible{background:#1d2f57}
+.m-body h3{margin:18px 0 8px;font-size:14px;letter-spacing:.08em;color:#35eaff}

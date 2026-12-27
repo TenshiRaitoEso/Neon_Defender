@@ -227,6 +227,32 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+Voir les détails ›|View details ›
+Boutique :|Shop:
+STATISTIQUES DE BASE (niveau 1)|BASE STATS (level 1)
+AMÉLIORATIONS EN PARTIE|IN-RUN UPGRADES
+GOLD : un seul choix au niveau 10|GOLD: pick one at level 10
+Rangs maximum :|Max ranks:
+Recharge|Cooldown
+Portée|Range
+Projectiles par salve|Projectiles per volley
+Missiles par salve|Missiles per volley
+Tirs par salve|Shots per volley
+Cibles par chaîne|Targets per chain
+Lames orbitales|Orbiting blades
+Drones|Drones
+Mines par déploiement|Mines per drop
+Rayon d'explosion|Blast radius
+Rayon orbital|Orbit radius
+Ennemis traversés|Enemies pierced
+Vitesse projectile|Projectile speed
+Les deux|Both
+Améliorations|Upgrades
+Aucune|None
+Stats|Stats
+VOIR MON BUILD|VIEW MY BUILD
+MON BUILD|MY BUILD
+Tirs par salve :|Shots per volley:
 MON BUILD (I)|MY BUILD (I)
 STATISTIQUES|STATS
 AMÉLIORATIONS|UPGRADES

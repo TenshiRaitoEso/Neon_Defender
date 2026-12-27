@@ -6,10 +6,18 @@ window.Build=(()=>{
   const box=mk("div","","margin-top:6px;padding:8px 10px;max-height:calc(100vh - 210px);overflow:hidden;background:#0b1422d9;border:1px solid #35eaff44;border-radius:10px");
   btn.type="button";root.append(btn,box);document.body.append(root);
   let open=innerWidth>=900;try{const v=localStorage.getItem("neon-build");if(v)open=v==="1";}catch{}
-  const toggle=()=>{open=!open;try{localStorage.setItem("neon-build",open?"1":"0");}catch{}box.style.display=open?"block":"none";};
+  const toggle=()=>{open=!open;try{localStorage.setItem("neon-build",open?"1":"0");}catch{}box.style.display=open?"block":"none";paint();};
   box.style.display=open?"block":"none";btn.onclick=()=>{toggle();btn.blur();};
   addEventListener("keydown",e=>{if(e.code==="KeyI"&&root.style.display!=="none")toggle();});
-  let run=null,base,last="",next=0;
+  let run=null,base,last="",next=0,view="all";
+  try{view=localStorage.getItem("neon-build-view")||"all";}catch{}
+  const tabs=mk("div","","display:none;gap:4px;margin-top:6px;pointer-events:auto"),buttons={};
+  for(const [id,label] of [["stats","Stats"],["upgrades","Améliorations"],["all","Les deux"]]){
+    const b=buttons[id]=mk("button",label,"padding:4px 7px;font-size:11px;border:1px solid #35eaff;border-radius:7px;cursor:pointer");b.type="button";
+    b.onclick=()=>{view=id;try{localStorage.setItem("neon-build-view",id);}catch{}paint();last="";next=0;b.blur();};tabs.append(b);
+  }
+  const paint=()=>{tabs.style.display=open?"flex":"none";for(const id in buttons){buttons[id].style.background=id===view?"#35eaff":"#0b1422";buttons[id].style.color=id===view?"#06101f":"#eaffff";}};
+  btn.after(tabs);paint();
   const pct=v=>(v>=0?"+":"")+Math.round(v*100)+" %";
   function update(game,mode){
     root.style.display=game&&mode==="game"?"block":"none";
@@ -27,8 +35,10 @@ window.Build=(()=>{
       ["AMÉLIORATIONS",[...Object.entries(p.statRanks||{}).map(([id,n])=>[GameData.upgrades.find(u=>u.id===id).name,"Niv. "+n]),
         ...Object.keys(p.weapons).flatMap(id=>(GameData.weaponBranches[id]||[]).filter(b=>(p.weaponMods[id]||{})[b.stat]).map(b=>[GameData.weapons[id].name+" : "+b.name,"×"+p.weaponMods[id][b.stat]]))]]];
     sections[0][1]=sections[0][1].filter(([,v])=>parseFloat(v)!==0);
-    const key=JSON.stringify(sections);if(key===last)return;last=key;
-    box.replaceChildren(...sections.filter(s=>s[1].length).flatMap(([title,rows])=>[mk("div",title,"color:#35eaff;font-weight:700;margin:4px 0 2px"),
+    const shown=sections.filter((x,i)=>view==="all"||(view==="stats")===(i===0));
+    if(view==="upgrades"&&!shown[0][1].length)shown[0][1]=[["Aucune",""]];
+    const key=JSON.stringify(shown);if(key===last)return;last=key;
+    box.replaceChildren(...shown.filter(s=>s[1].length).flatMap(([title,rows])=>[mk("div",title,"color:#35eaff;font-weight:700;margin:4px 0 2px"),
       ...rows.map(([a,b])=>{const r=mk("div","","display:flex;justify-content:space-between;gap:8px");r.append(mk("span",a),mk("b",String(b)));return r;})]));
   }
   return {update};

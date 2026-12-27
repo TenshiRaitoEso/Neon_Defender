@@ -11,26 +11,31 @@ window.UI = (() => {
   function weaponTooltip(id,level,mods,g){
     const d=GameData.weapons[id],p=g.player;
     const rank=key=>mods[key]||0;
-    const damage=d.damage*Math.pow(1.24,rank("damage"))*Math.pow(1.06,level-1)*p.damageMultiplier;
-    const cooldown=d.cooldown*Math.pow(.84,rank("cooldown"))/(p.fireRate*(1+(level-1)*.035));
+    const gi=p.gold?.[id],G=gi===undefined?null:GameData.gold[id][gi];
+    const au=(stat,v)=>G&&G.stat===stat?(G.op==="+"?v+G.value:v*G.value):v;
+    const damage=au("damage",1)*d.damage*Math.pow(1.24,rank("damage"))*Math.pow(1.06,level-1)*p.damageMultiplier;
+    const cooldown=au("cooldown",1)*d.cooldown*Math.pow(.84,rank("cooldown"))/(p.fireRate*(1+(level-1)*.035));
     const lines=[`${d.name} — Niveau ${level}`,d.description,`Dégâts : ${Math.round(damage)}${id==="blades"?" par contact":" par impact"}`];
     if(id!=="blades")lines.push(`Recharge : ${cooldown.toFixed(2)} s (${(1/cooldown).toFixed(2)} attaque/s)`);
-    if(d.range!==undefined&&id!=="nova"){
+    if(d.range!==undefined&&!["nova","aura","orbital"].includes(id)){
       const range=id==="lightning"?d.range*Math.pow(1.3,rank("range")):d.range+rank("range")*18;
-      lines.push(`${id==="blades"?"Rayon orbital":"Portée"} : ${Math.round(range)}`);
+      lines.push(`${id==="blades"?"Rayon orbital":"Portée"} : ${Math.round(au("range",range))}`);
     }
-    if(id==="nova")lines.push(`Rayon d'explosion : ${Math.round(d.range*Math.pow(1.28,rank("radius"))+level*5)}`);
-    if(id==="pulse")lines.push(`Projectiles par salve : ${d.count+rank("shots")}`);
-    if(id==="blades")lines.push(`Lames orbitales : ${d.count+rank("count")} · Dégâts de contact continus`);
-    if(id==="lightning")lines.push(`Cibles par chaîne : ${d.count+rank("targets")*2} · Portée des rebonds : ${Math.round(d.chainRange*Math.pow(1.3,rank("range")))}`);
-    if(id==="railgun")lines.push(`Ennemis traversés : ${d.pierce+rank("pierce")}`);
-    if(id==="drone")lines.push(`Drones actifs : ${d.count+rank("count")+Math.floor((level-1)/2)} · Vitesse projectile : ${d.speed}`);
-    if(id==="mine")lines.push(`Mines par déploiement : ${d.count+rank("count")+Math.floor((level-1)/3)} · Rayon d'explosion : ${Math.round(d.radius*Math.pow(1.25,rank("radius")))}`);
-    if(id==="cryo")lines.push(`Rayon cryogénique : ${Math.round(d.radius*Math.pow(1.25,rank("radius")))} · Ralentissement : ${Math.round((d.slow-rank("slow")*.08)*100)} % · Durée : 3,2 s`);
-    if(id==="seeker")lines.push(`Missiles par salve : ${d.count+rank("count")} · Vitesse : ${Math.round(d.speed*(1+rank("speed")*.2))} · Guidage automatique`);
-    if(id==="prism")lines.push(`Ennemis traversés : ${d.pierce+rank("pierce")} · Brûlure : 1,6 s · Portée : ${d.range}`);
+    if(id==="nova")lines.push(`Rayon d'explosion : ${Math.round(au("radius",d.range*Math.pow(1.28,rank("radius")))+level*5)}`);
+    if(id==="pulse")lines.push(`Projectiles par salve : ${au("shots",d.count+rank("shots"))}`);
+    if(id==="blades")lines.push(`Lames orbitales : ${au("count",d.count+rank("count"))} · Dégâts de contact continus`);
+    if(id==="lightning")lines.push(`Cibles par chaîne : ${au("targets",d.count+rank("targets")*2)} · Portée des rebonds : ${Math.round(d.chainRange*Math.pow(1.3,rank("range")))}`);
+    if(id==="railgun")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+rank("pierce"))}`);
+    if(id==="drone")lines.push(`Drones actifs : ${au("count",d.count+rank("count")+Math.floor((level-1)/2))} · Vitesse projectile : ${d.speed}`);
+    if(id==="mine")lines.push(`Mines par déploiement : ${au("count",d.count+rank("count")+Math.floor((level-1)/3))} · Rayon d'explosion : ${Math.round(au("radius",d.radius*Math.pow(1.25,rank("radius"))))}`);
+    if(id==="cryo")lines.push(`Rayon cryogénique : ${Math.round(au("radius",d.radius*Math.pow(1.25,rank("radius"))))} · Ralentissement : ${Math.round((d.slow-rank("slow")*.08)*100)} % · Durée : 3,2 s`);
+    if(id==="seeker")lines.push(`Missiles par salve : ${au("count",d.count+rank("count"))} · Vitesse : ${Math.round(d.speed*(1+rank("speed")*.2))} · Guidage automatique`);
+    if(id==="prism")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+rank("pierce"))} · Brûlure : 1,6 s · Portée : ${d.range}`);
     if(id==="pulse"||id==="drone")lines.push(`Vitesse projectile : ${d.speed}`);
-    const labels={damage:"Puissance",cooldown:"Recharge",range:"Portée / rayon",targets:"Cibles",count:"Unités",shots:"Projectiles",pierce:"Perforation",radius:"Rayon"};
+    if(["nova_star","shard","orbital"].includes(id))lines.push(`Tirs par salve : ${au("count",d.count+rank("count"))}`);
+    if(id==="aura"||id==="orbital")lines.push(`Rayon d'explosion : ${Math.round(au("radius",d.range*Math.pow(1.15,rank("radius"))))}`);
+    if(G)lines.push(`GOLD : ${G.desc}`);
+    const labels={depth:"Éventails en cascade",damage:"Puissance",cooldown:"Recharge",range:"Portée / rayon",targets:"Cibles",count:"Unités",shots:"Projectiles",pierce:"Perforation",radius:"Rayon"};
     const active=Object.entries(mods).filter(([,v])=>v>0).map(([k,v])=>`${labels[k]||k} : rang ${v}`);
     lines.push(`Améliorations spécialisées : ${active.length?active.join(" · "):"Aucune"}`);
     lines.push("Les statistiques incluent les bonus permanents et les rangs de l'arme.");
@@ -40,7 +45,7 @@ window.UI = (() => {
     $("timer").textContent=fmt(g.elapsed);$("level").textContent=g.player.level;$("kills").textContent=g.kills;
     $("hp-bar").style.width=Math.max(0,g.player.hp/g.player.maxHp*100)+"%";
     $("xp-bar").style.width=Math.min(100,g.player.xp/g.player.nextXp*100)+"%";
-    const weaponSignature=Object.entries(g.player.weapons).map(([id,l])=>`${id}:${l}:${JSON.stringify(g.player.weaponMods[id]||{})}`).join("|")+`|${g.player.damageMultiplier}|${g.player.fireRate}|${JSON.stringify(g.player.items||{})}`;
+    const weaponSignature=Object.entries(g.player.weapons).map(([id,l])=>`${id}:${l}:${JSON.stringify(g.player.weaponMods[id]||{})}`).join("|")+`|${JSON.stringify(g.player.gold||{})}|${g.player.damageMultiplier}|${g.player.fireRate}|${JSON.stringify(g.player.items||{})}`;
     if($("weapon-list").dataset.signature!==weaponSignature){
       $("weapon-list").dataset.signature=weaponSignature;
       $("weapon-list").innerHTML=`<div class="weapon-count">ARSENAL ${Object.keys(g.player.weapons).length}/5</div>`+Object.entries(g.player.weapons).map(([id,l])=>{
