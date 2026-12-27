@@ -227,6 +227,18 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+MON BUILD (I)|MY BUILD (I)
+STATISTIQUES|STATS
+AMÉLIORATIONS|UPGRADES
+Dégâts|Damage
+Vitesse|Speed
+PV max|Max HP
+Régénération|Regeneration
+PV/s|HP/s
+Réduction des dégâts|Damage reduction
+Ramassage|Pickup
+Expérience|Experience
+Critique|Critical
 Éventails en cascade|Cascading Fans
 +1 éventail : les rayons qui touchent se redivisent en 3.|+1 fan: rays that hit split into 3 again.
 +180 de portée.|+180 range.

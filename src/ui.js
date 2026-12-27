@@ -40,12 +40,17 @@ window.UI = (() => {
     $("timer").textContent=fmt(g.elapsed);$("level").textContent=g.player.level;$("kills").textContent=g.kills;
     $("hp-bar").style.width=Math.max(0,g.player.hp/g.player.maxHp*100)+"%";
     $("xp-bar").style.width=Math.min(100,g.player.xp/g.player.nextXp*100)+"%";
-    const weaponSignature=Object.entries(g.player.weapons).map(([id,l])=>`${id}:${l}:${JSON.stringify(g.player.weaponMods[id]||{})}`).join("|")+`|${g.player.damageMultiplier}|${g.player.fireRate}`;
+    const weaponSignature=Object.entries(g.player.weapons).map(([id,l])=>`${id}:${l}:${JSON.stringify(g.player.weaponMods[id]||{})}`).join("|")+`|${g.player.damageMultiplier}|${g.player.fireRate}|${JSON.stringify(g.player.items||{})}`;
     if($("weapon-list").dataset.signature!==weaponSignature){
       $("weapon-list").dataset.signature=weaponSignature;
       $("weapon-list").innerHTML=`<div class="weapon-count">ARSENAL ${Object.keys(g.player.weapons).length}/5</div>`+Object.entries(g.player.weapons).map(([id,l])=>{
         const d=GameData.weapons[id],tip=weaponTooltip(id,l,g.player.weaponMods[id]||{},g);
         return `<div class="weapon-chip" tabindex="0" data-tooltip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip)}">${d.icon} ${d.name} · Niv. ${l}</div>`;
+      }).join("");
+      const items=Object.entries(g.player.items||{});
+      if(items.length)$("weapon-list").innerHTML+=`<div class="weapon-count">OBJETS ${items.length}/5</div>`+items.map(([id,l])=>{
+        const o=GameData.items[id],tip=escapeAttr(`${o.name} · Niv. ${l}\n${o.desc}`);
+        return `<div class="weapon-chip item-chip" tabindex="0" data-tooltip="${tip}" aria-label="${tip}">${o.icon} ${o.name} · Niv. ${l}</div>`;
       }).join("");
     }
     const labels={overdrive:"SURCHARGE",magnet:"AIMANT",shield:"BOUCLIER"};
