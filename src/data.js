@@ -159,3 +159,11 @@ GameData.weaponBranches.nova_star.push({id:"u_nova_star",name:"Étoiles perforan
 GameData.weaponBranches.aura.push({id:"u_aura",name:"Aura vampirique",desc:"Rend 0,4 PV par rang à chaque impulsion qui touche.",stat:"u",value:1,max:2});
 GameData.weaponBranches.orbital.push({id:"u_orbital",name:"Choc sismique",desc:"Les ennemis frappés sont ralentis de 30 % par rang.",stat:"u",value:1,max:2});
 GameData.weaponBranches.shard.push({id:"u_shard",name:"Éclats traqueurs",desc:"Les éclats poursuivent les ennemis.",stat:"u",value:1,max:1});
+
+// Skins supplémentaires
+for(const [id,name,color,core,cost,desc] of [
+  ["obsidian","Obsidienne","#c7d2ff","#05060c",560,"Une coque sombre aux arêtes d’argent."],
+  ["toxic","Toxique","#b6ff3b","#1c2b05",620,"Une coque vert acide."],
+  ["sakura","Sakura","#ff9ecb","#3a1426",700,"Une coque rose pâle."],
+  ["titan","Titan","#ffb020","#1d1d28",800,"Une coque lourde aux ailes larges."]
+]){GameData.skins[id]={name,color,core};GameData.unlockables.push({id:"skin_"+id,kind:"skin",skin:id,name,icon:"◆",desc,cost});}

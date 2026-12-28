@@ -2,7 +2,8 @@
 window.Ships=(()=>{
   // [avant de l'aile, envergure, arrière de l'aile, avant du fuselage]
   const V={default:[.7,1.25,-1.15,1.6],crimson:[1.35,1.15,-1.25,1.75],solaris:[.45,1.5,-.85,1.45],spectre:[.95,1.35,-1.55,1.5],
-    emerald:[1.15,1.25,-.8,1.65],arctic:[.3,1.5,-1.4,1.55],inferno:[1.45,1.4,-.95,1.55],aurora:[.85,1.6,-1.5,1.7]};
+    emerald:[1.15,1.25,-.8,1.65],arctic:[.3,1.5,-1.4,1.55],inferno:[1.45,1.4,-.95,1.55],aurora:[.85,1.6,-1.5,1.7],
+    obsidian:[1.6,1,-1.7,1.9],toxic:[.15,1.7,-.7,1.35],sakura:[.55,1.45,-1.75,1.4],titan:[1.2,1.75,-1.2,1.3]};
   function poly(c,p){c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
   function draw(c,id,r,color,core,t,moving){
     const [wf,span,wb,nose]=V[id]||V.default;

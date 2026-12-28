@@ -227,6 +227,12 @@ HORDE :|HORDE:
 BALISE :|BEACON:
 BALISE|BEACON
 Flèche|Dart
+Obsidienne|Obsidian
+Toxique|Toxic
+Une coque sombre aux arêtes d'argent.|A dark hull with silver edges.
+Une coque vert acide.|An acid green hull.
+Une coque rose pâle.|A pale pink hull.
+Une coque lourde aux ailes larges.|A heavy hull with wide wings.
 Orbes explosifs|Explosive Orbs
 Les orbes explosent à l'impact, avec une zone plus large à chaque rang.|Orbs explode on impact, wider at each rank.
 Double orbite|Double Orbit

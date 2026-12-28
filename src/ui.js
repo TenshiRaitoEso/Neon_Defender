@@ -25,12 +25,12 @@ window.UI = (() => {
     if(id==="pulse")lines.push(`Projectiles par salve : ${au("shots",d.count+rank("shots"))}`);
     if(id==="blades")lines.push(`Lames orbitales : ${au("count",d.count+rank("count"))} · Dégâts de contact continus`);
     if(id==="lightning")lines.push(`Cibles par chaîne : ${au("targets",d.count+rank("targets")*2)} · Portée des rebonds : ${Math.round(d.chainRange*Math.pow(1.3,rank("range")))}`);
-    if(id==="railgun")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+rank("pierce"))}`);
+    if(id==="railgun")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+2*rank("pierce"))}`);
     if(id==="drone")lines.push(`Drones actifs : ${au("count",d.count+rank("count")+Math.floor((level-1)/2))} · Vitesse projectile : ${d.speed}`);
     if(id==="mine")lines.push(`Mines par déploiement : ${au("count",d.count+rank("count")+Math.floor((level-1)/3))} · Rayon d'explosion : ${Math.round(au("radius",d.radius*Math.pow(1.25,rank("radius"))))}`);
     if(id==="cryo")lines.push(`Rayon cryogénique : ${Math.round(au("radius",d.radius*Math.pow(1.25,rank("radius"))))} · Ralentissement : ${Math.round((d.slow-rank("slow")*.08)*100)} % · Durée : 3,2 s`);
     if(id==="seeker")lines.push(`Missiles par salve : ${au("count",d.count+rank("count"))} · Vitesse : ${Math.round(d.speed*(1+rank("speed")*.2))} · Guidage automatique`);
-    if(id==="prism")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+rank("pierce"))} · Brûlure : 1,6 s · Portée : ${d.range}`);
+    if(id==="prism")lines.push(`Ennemis traversés : ${au("pierce",d.pierce+2*rank("pierce"))} · Brûlure : 1,6 s · Portée : ${d.range}`);
     if(id==="pulse"||id==="drone")lines.push(`Vitesse projectile : ${d.speed}`);
     if(["nova_star","shard","orbital"].includes(id))lines.push(`Tirs par salve : ${au("count",d.count+rank("count"))}`);
     if(id==="aura"||id==="orbital")lines.push(`Rayon d'explosion : ${Math.round(au("radius",d.range*Math.pow(1.15,rank("radius"))))}`);
